@@ -1,0 +1,7 @@
+# text files are stored and checked out with lf on every os, whatever core.autocrlf says
+* text=auto eol=lf
+
+# never touch binary data
+*.png binary
+*.jpg binary
+*.mp4 binary

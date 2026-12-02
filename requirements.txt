@@ -1,0 +1,23 @@
+# Python 3.14 (Windows). Install into a venv:
+#   set CARLA_ROOT to the extracted CARLA 1.0 package, e.g. D:/carla/Carla-1.0-Win64-Shipping
+#   python -m pip install -r requirements.txt
+# pytorch builds for RTX 50 (Blackwell) need CUDA 12.8+
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+numpy==2.5.5
+opencv-python==5.1.0.95
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+# perceptual metric/loss; downloads torchvision alexnet weights (233 MB) on first use
+lpips==0.1.4
+# torch.compile on windows (train_refiner.py --compile); triton 3.7 pairs with torch 2.11
+triton-windows==3.7.1.post27; sys_platform == 'win32'
+
+# carla 1.0 client: pypi has no 1.0 wheel for python 3.14, use the one shipped in the package
+carla @ file:///${CARLA_ROOT}/PythonAPI/carla/dist/carla-1.0-cp314-cp314-win_amd64.whl
+
+# fisheye depth (pipeline/mono_depth.py, models/finetune_depth.py): unik3d is not on pypi,
+# clone https://github.com/lpiccinelli-eth/UniK3D into .tools/unik3d; it needs these at inference
+einops==0.8.2
+timm==1.0.31
+huggingface_hub==2.5.0
