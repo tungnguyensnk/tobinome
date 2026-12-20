@@ -7,10 +7,7 @@ or lower it, and a navigation overlay is drawn on top. No self-driving.
 Tobinome (鳶の目) is Japanese for "the eye of a black kite". This is a personal project, developed simulation-first in
 [CARLA](https://carla.org) before any hardware is bought.
 
-<a href="https://lium.io"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tungnguyensnk/tobinome/main/assets/lium-logo.svg">
-  <img src="https://raw.githubusercontent.com/tungnguyensnk/tobinome/main/assets/lium-logo-light.svg" alt="Lium" height="40">
-</picture></a>
+<a href="https://lium.io"><img src="assets/lium-logo-badge.svg" alt="Lium" height="42"></a>
 
 **GPU compute provided by [Lium](https://lium.io).** The datasets, training runs and evaluations of this project run
 on Lium GPUs, supported by a Lium grant.
