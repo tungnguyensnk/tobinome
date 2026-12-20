@@ -7,11 +7,31 @@ or lower it, and a navigation overlay is drawn on top. No self-driving.
 Tobinome (鳶の目) is Japanese for "the eye of a black kite". This is a personal project, developed simulation-first in
 [CARLA](https://carla.org) before any hardware is bought.
 
+<a href="https://lium.io"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tungnguyensnk/tobinome/main/assets/lium-logo.svg">
+  <img src="https://raw.githubusercontent.com/tungnguyensnk/tobinome/main/assets/lium-logo-light.svg" alt="Lium" height="40">
+</picture></a>
+
+**GPU compute provided by [Lium](https://lium.io).** The datasets, training runs and evaluations of this project run
+on Lium GPUs, supported by a Lium grant.
+
 ## Latest results
 
-Model `hz_s1` (9 December 2026) on dry, crowded Town10 sequences recorded after training and never seen by the
-model. Each video shows the 9 car cameras on top, the generated chase view in the middle with per-frame scores, and
+The camera-only chain of 20 December 2026 on `ds_994`, a dry, crowded Town10 sequence outside the training set: depth
+from the 9 cameras alone (no lidar, no simulator depth), road users found by a detector with a learnt box refiner,
+vehicles drawn from 3D templates picked by a classifier, pedestrians pasted back, then the generative refiner
+`hz_tms`. The video shows the 9 car cameras on top, the generated chase view in the middle with per-frame scores, and
 the ground-truth view of a real camera in CARLA at the bottom.
+
+https://github.com/user-attachments/assets/e24fde5b-ef8b-4994-add6-968613a13510
+
+On the two test sequences `ds_949` and `ds_994`: 1 − DISTS 90.2%, PSNR 22.2 dB, and road users wobble about 1 px
+from frame to frame (1.03 / 1.19 px).
+
+## With the simulator's depth: `hz_s1` (9 December 2026)
+
+Model `hz_s1` on dry, crowded Town10 sequences recorded after training and never seen by the model, rendered with
+the simulator's depth (an upper bound for the geometry).
 
 **ds_977**: morning, 60 vehicles and 120 pedestrians, close view (1 − DISTS 93.1%, PSNR 27.4 dB)
 
