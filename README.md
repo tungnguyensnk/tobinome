@@ -9,46 +9,46 @@ Tobinome (鳶の目) is Japanese for "the eye of a black kite". This is a person
 
 ## Latest results
 
-Model `hz_f` (2 December 2026) on sequences held out from training. Each video shows the 9 car cameras on top, the
-generated chase view in the middle with per-frame scores, and the ground-truth view of a real camera in CARLA at the
-bottom.
+Model `hz_s1` (9 December 2026) on dry, crowded Town10 sequences recorded after training and never seen by the
+model. Each video shows the 9 car cameras on top, the generated chase view in the middle with per-frame scores, and
+the ground-truth view of a real camera in CARLA at the bottom.
 
-**ds_279**: Town10, crowded, hard rain (PSNR 23.9 dB)
+**ds_977**: morning, 60 vehicles and 120 pedestrians, close view (1 − DISTS 93.1%, PSNR 27.4 dB)
 
-https://github.com/user-attachments/assets/f7d4a136-3cfb-4935-9188-4b8d8a2b5c9a
+https://github.com/user-attachments/assets/4d2759d0-e0bc-4f06-b55b-3121187657fb
 
-**ds_007**: Town10, wet sunset (PSNR 23.9 dB)
+**ds_955**: cloudy sunset, 80 vehicles and 120 pedestrians, close view (92.3%, 26.5 dB)
 
-https://github.com/user-attachments/assets/aabcf938-3374-4d22-9f50-86f147e501ba
+https://github.com/user-attachments/assets/49d39c5f-b39c-479c-9cd6-734dd7d5f743
 
-**ds_111**: Town12, soft rain (PSNR 23.7 dB)
+**ds_985**: cloudy sunset, 80 vehicles and 160 pedestrians, Tesla-style framing (91.5%, 24.7 dB)
 
-https://github.com/user-attachments/assets/59cc23bb-64f3-48b5-9143-8d5dec1f22d9
+https://github.com/user-attachments/assets/33dbbe55-d6e2-4dc8-99c3-52d1c29cfdb9
 
-**ds_247**: Town10, crowded, cloudy sunset (PSNR 23.2 dB)
+**ds_994**: clear noon, 80 vehicles and 120 pedestrians, random view (91.5%, 24.0 dB)
 
-https://github.com/user-attachments/assets/cc437774-5348-45fe-aa3e-e6478d6d828b
+https://github.com/user-attachments/assets/ced19837-c86f-47f0-bafa-10d33f72d184
 
-| 4 crowded held-out sequences | PSNR (dB) ↑ | LPIPS ↓ | People and vehicles (dB) ↑ | Pedestrians (dB) ↑ |
-|---|---|---|---|---|
-| Rendered input (geometry only) | 16.41 | 0.574 | 16.01 | 15.99 |
-| `hz_f` | 20.98 | 0.371 | 19.16 | 18.61 |
+The yardstick is 1 − DISTS, a perceptual likeness to the ground truth (for scale: the ground truth blurred by 1 px
+scores 94%, saved as JPEG quality 30 scores 92%). On all 6 new sequences `hz_s1` averages 91.5%, each between 90.3%
+and 93.1%; on the 5 validation sequences, which include rain, 89.7% (PSNR 23.6 dB).
 
-On 30 older held-out sequences (Town12, Town15) `hz_f` reaches 21.99 dB PSNR and LPIPS 0.312.
+Since 8 December the chase view is built geometry-first: every camera's pixels are placed in 3D with accurate depth
+and splatted into the virtual view, and the generative model is retrained on those renders. These videos use the
+simulator's depth; with a simulated rig of flush-mounted lidars instead, the score is about 1.4 points lower so far.
 
-Known gaps: small, far road users are often still missing (67% of those covering 10–40 px), the whole chain takes
-about 4 s per frame (not real time yet; most of it is the geometry, the generative model is 0.7 s on an RTX 4090),
-and everything so far is simulated.
+Known gaps: a tall truck right beside the car, the far band at the top of the frame (softer than the ground truth),
+wet roads, and speed (not real time yet).
 
 ## How it works
 
 1. **Cameras:** 9 cameras flush with the body, 4 fisheye (front, rear, both sides) and 5 pinhole (two behind the
-   windshield, both B-pillars, rear). Nothing on the roof, no LiDAR.
-2. **Depth:** per camera from one image (UniK3D, anchored on the road plane), refined by motion stereo and smoothed
-   over time.
-3. **Geometric render:** every pixel of the virtual camera is ray-marched against the depth maps of all cameras, which
-   gives the chase view and a G-buffer (depth, which camera saw it, what is unseen). Parts hidden now are looked up
-   in earlier frames.
+   windshield, both B-pillars, rear). Nothing sticks out of the body.
+2. **Depth:** accurate depth decides the result (5–10% off is too much). Studied so far: depth from one image
+   (UniK3D, anchored on the road plane) refined by motion stereo, and flush-mounted solid-state lidars (simulated).
+3. **Geometric render:** every camera's pixels are placed in 3D and splatted into the virtual view, checked against
+   the cameras that see each point, with a memory of earlier frames for parts hidden now. The older renderer in this
+   repository ray-marches the depth maps instead (`pipeline/depthview.py`).
 4. **Road users:** people and vehicles get their own 3D layer (proxy shapes from 3D boxes, with a memory of how they
    looked earlier), so the generative model does not erase them.
 5. **Generative refiner:** a fine-tune of NVIDIA's Harmonizer (0.6B-parameter DiT) turns the render into a clean
@@ -90,3 +90,36 @@ GPU compute provided by [Lium](https://lium.io).
 
 Built on [CARLA](https://carla.org), [UniK3D](https://github.com/lpiccinelli-eth/UniK3D) (CC BY-NC 4.0) and NVIDIA's
 Harmonizer; KITTI-360 is used for evaluation only.
+
+## Earlier results: `hz_f` (2 December 2026)
+
+The chain before the geometry-first rework, on sequences held out from training. Each video shows the 9 car cameras on top, the
+generated chase view in the middle with per-frame scores, and the ground-truth view of a real camera in CARLA at the
+bottom.
+
+**ds_279**: Town10, crowded, hard rain (PSNR 23.9 dB)
+
+https://github.com/user-attachments/assets/f7d4a136-3cfb-4935-9188-4b8d8a2b5c9a
+
+**ds_007**: Town10, wet sunset (PSNR 23.9 dB)
+
+https://github.com/user-attachments/assets/aabcf938-3374-4d22-9f50-86f147e501ba
+
+**ds_111**: Town12, soft rain (PSNR 23.7 dB)
+
+https://github.com/user-attachments/assets/59cc23bb-64f3-48b5-9143-8d5dec1f22d9
+
+**ds_247**: Town10, crowded, cloudy sunset (PSNR 23.2 dB)
+
+https://github.com/user-attachments/assets/cc437774-5348-45fe-aa3e-e6478d6d828b
+
+| 4 crowded held-out sequences | PSNR (dB) ↑ | LPIPS ↓ | People and vehicles (dB) ↑ | Pedestrians (dB) ↑ |
+|---|---|---|---|---|
+| Rendered input (geometry only) | 16.41 | 0.574 | 16.01 | 15.99 |
+| `hz_f` | 20.98 | 0.371 | 19.16 | 18.61 |
+
+On 30 older held-out sequences (Town12, Town15) `hz_f` reaches 21.99 dB PSNR and LPIPS 0.312.
+
+Known gaps: small, far road users are often still missing (67% of those covering 10–40 px), the whole chain takes
+about 4 s per frame (not real time yet; most of it is the geometry, the generative model is 0.7 s on an RTX 4090),
+and everything so far is simulated.
