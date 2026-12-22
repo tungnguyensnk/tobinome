@@ -20,7 +20,7 @@ vehicles drawn from 3D templates picked by a classifier, pedestrians pasted back
 `hz_tms`. The video shows the 9 car cameras on top, the generated chase view in the middle with per-frame scores, and
 the ground-truth view of a real camera in CARLA at the bottom.
 
-https://github.com/user-attachments/assets/e24fde5b-ef8b-4994-add6-968613a13510
+https://github.com/user-attachments/assets/d7912785-bc3d-446b-9257-f0cf05f8855c
 
 On the two test sequences `ds_949` and `ds_994`: 1 − DISTS 90.2%, PSNR 22.2 dB, and road users wobble about 1 px
 from frame to frame (1.03 / 1.19 px).
@@ -32,19 +32,19 @@ the simulator's depth (an upper bound for the geometry).
 
 **ds_977**: morning, 60 vehicles and 120 pedestrians, close view (1 − DISTS 93.1%, PSNR 27.4 dB)
 
-https://github.com/user-attachments/assets/4d2759d0-e0bc-4f06-b55b-3121187657fb
+https://github.com/user-attachments/assets/a25f246f-80cb-4174-8d3c-b80565508c5d
 
 **ds_955**: cloudy sunset, 80 vehicles and 120 pedestrians, close view (92.3%, 26.5 dB)
 
-https://github.com/user-attachments/assets/49d39c5f-b39c-479c-9cd6-734dd7d5f743
+https://github.com/user-attachments/assets/e841c821-83a9-4907-aa74-73b9ca7325c7
 
 **ds_985**: cloudy sunset, 80 vehicles and 160 pedestrians, Tesla-style framing (91.5%, 24.7 dB)
 
-https://github.com/user-attachments/assets/33dbbe55-d6e2-4dc8-99c3-52d1c29cfdb9
+https://github.com/user-attachments/assets/cb59919c-dd90-4c1b-97bb-7529f8353bc5
 
 **ds_994**: clear noon, 80 vehicles and 120 pedestrians, random view (91.5%, 24.0 dB)
 
-https://github.com/user-attachments/assets/ced19837-c86f-47f0-bafa-10d33f72d184
+https://github.com/user-attachments/assets/08c8dc8b-6dd0-4920-87dd-1620e988a941
 
 The yardstick is 1 − DISTS, a perceptual likeness to the ground truth (for scale: the ground truth blurred by 1 px
 scores 94%, saved as JPEG quality 30 scores 92%). On all 6 new sequences `hz_s1` averages 91.5%, each between 90.3%
