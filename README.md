@@ -10,20 +10,72 @@ Tobinome (鳶の目) is Japanese for "the eye of a black kite". This is a person
 <a href="https://lium.io"><img src="assets/lium-logo-badge.svg" alt="Lium" height="42"></a>
 
 **GPU compute provided by [Lium](https://lium.io).** The datasets, training runs and evaluations of this project run
-on Lium GPUs, supported by a Lium grant.
+on Lium GPUs, supported by two Lium grants.
 
 ## Latest results
 
-The camera-only chain of 20 December 2026 on `ds_994`, a dry, crowded Town10 sequence outside the training set: depth
-from the 9 cameras alone (no lidar, no simulator depth), road users found by a detector with a learnt box refiner,
-vehicles drawn from 3D templates picked by a classifier, pedestrians pasted back, then the generative refiner
-`hz_tms`. The video shows the 9 car cameras on top, the generated chase view in the middle with per-frame scores, and
-the ground-truth view of a real camera in CARLA at the bottom.
+The camera-only chain of 23 December 2026: everything is computed from the 9 cameras plus simulated wheel speed, gyro
+and GNSS, with no lidar and no simulator depth. Vehicles and people are tracked in 3D and drawn from templates, then
+the generative refiner `hz_f3bm` turns the render into the final image. Each video shows the 9 car cameras on top, the
+generated chase view in the middle with per-frame scores, and the ground-truth view of a real camera in CARLA at the
+bottom.
 
-https://github.com/user-attachments/assets/d7912785-bc3d-446b-9257-f0cf05f8855c
+**ds_977**: morning, close view (1 − DISTS 91.9%, PSNR 26.0 dB)
 
-On the two test sequences `ds_949` and `ds_994`: 1 − DISTS 90.2%, PSNR 22.2 dB, and road users wobble about 1 px
-from frame to frame (1.03 / 1.19 px).
+https://github.com/user-attachments/assets/9e5fa047-2cf9-4ad5-a58f-de96ae42ec9a
+
+**ds_905**: cloudy noon, seen from the side, kept aside as a check (90.5%, 24.8 dB)
+
+https://github.com/user-attachments/assets/95d803c7-cbbd-463e-9210-51fd6da73a00
+
+| | 1 − DISTS ↑ | PSNR (dB) ↑ | SSIM ↑ | LPIPS ↓ | Flicker, whole image | Flicker, road users |
+|---|---|---|---|---|---|---|
+| 5 dry, crowded sequences | **91.0%** | 24.1 | 0.777 | 0.291 | 1.02x | 1.40x |
+| `ds_905`, kept aside as a check | **90.5%** | 24.8 | 0.771 | 0.293 | 1.14x | 1.38x |
+
+Flicker is relative to the ground truth (1.00x would be as steady as the real camera). None of the 6 sequences was in
+the refiner's training set. The 5 were used to tune the rest of the chain; nothing was tuned on `ds_905`.
+
+These scores are for a finished recording, where the tracking may look at later frames. Looking only 3 frames (0.3 s)
+ahead, as in a car, cost about 0.1 point of 1 − DISTS and a little more flicker (about 0.04x) on 3 sequences. The
+chain is not real time yet, and the templates are CARLA's own models, so real traffic will need another source.
+
+## Sensor rig study (simulated)
+
+Which sensors a buildable car needs, measured in CARLA before buying anything. Everything stays flush with the body.
+
+**Lidar or cameras only.** The same refiner on three sources of depth, 5 validation sequences (rain included):
+
+| Depth from | 1 − DISTS ↑ | PSNR (dB) ↑ |
+|---|---|---|
+| the simulator (upper bound) | 89.7% | 23.6 |
+| 8 flush lidars, refiner unchanged | 88.2% | 22.3 |
+| 8 flush lidars, refiner trained on their renders | 88.3% | 22.7 |
+
+In a comparison of the raw renders, 4 long-range lidars (nose, tail, both sides) did as well as all 8, and as one
+spinning lidar on the roof. A single one at the front lost clearly. The simulated lidars are still ideal: 2 cm noise,
+no dropouts, no rain, perfect calibration, with the car's pose and the moving objects' boxes from the simulator.
+The project goes on with cameras only, because a lidar set is outside the budget of a DIY kit.
+
+**Where the side cameras sit.** Share of the visible pedestrians that get a 3D box within 1 m, on 4 crowded scenes
+(944 sightings):
+
+| Side cameras | Simulator's depth | Camera depth | Camera depth, network trained further on pedestrians |
+|---|---|---|---|
+| on the B-pillars (1.2 m high) | 87% | 86.3% | 89.3% |
+| moved to the roof rails (1.42 m; depth network taught the new place) | 91% | 89.1% | 89.3% |
+| B-pillars, plus 2 fisheyes on the roof rails | 95% | not measured | not measured |
+
+A higher camera sees over parked cars, but the people it adds are half hidden and often placed 1 to 3 m off. Training
+the depth network on pedestrians gave as much as moving the cameras, so the rig stays as it is for now.
+
+## Real images: a first try (6 December 2026)
+
+One [Argoverse 2](https://www.argoverse.org/av2.html) sequence, for evaluation only, run through the chain of that day
+without any training on real images. The road, lane markings and near cars came out in the right place. Two gaps set
+the work for the next milestone: depth of upright things (27% to 37% of the points were off by more than 25% against
+the lidar), and a refiner that pulled real colours towards CARLA's grey look. The current chain has not been run on
+real images yet.
 
 ## With the simulator's depth: `hz_s1` (9 December 2026)
 
@@ -88,8 +140,8 @@ wet roads, and speed (not real time yet).
 
 ## In this repository
 
-The simulation and geometry parts. Training and inference of the generative model and the cloud tooling are not
-public yet.
+The simulation and geometry parts, as of 2 December 2026: older than the latest results above. The newer code,
+training and inference of the generative model and the cloud tooling are not public yet.
 
 - `sim/`: the CARLA rig (`rig.py`), synchronized capture (`capture.py`), dataset builder with crowded scenes
   (`make_dataset.py`), a check of the fisheye model (`check_fisheye_model.py`) and the M0 smoke test (`m0_smoke.py`).
